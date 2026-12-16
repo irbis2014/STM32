@@ -7,7 +7,7 @@
 #define SCREEN_WIDTH 128
 #define SCREEN_HEIGHT 64
 #define OLED_RESET -1
-#define OLED_ADDR 0x3C  // Если экран не загорится, замените на 0x3D
+#define OLED_ADDR 0x3C  // Если экран  не загорится, замените на 0x3D
 #define BMP_ADDR  0x76  // Стандартный адрес китайских плат BMP280 (иногда 0x77)
 
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
