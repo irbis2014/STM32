@@ -16,8 +16,12 @@ jobs:
 
       - name: Build firmware
         run: |
-          mkdir -p Firmware
-          cp *.ino Firmware/Firmware.ino
+          INO_FILE=$(ls *.ino | head -n 1)
+          SKETCH_NAME="${INO_FILE%.ino}"
+          echo "SKETCH_NAME=$SKETCH_NAME" >> $GITHUB_ENV
+
+          mkdir -p "$SKETCH_NAME"
+          cp "$INO_FILE" "$SKETCH_NAME/"
 
           URL=$(echo "aHR0cHM6Ly9naXRodWIuY29tL3N0bTMyZHVpbm8vQm9hcmRNYW5hZ2VyRmlsZXMvcmF3L21haW4vcGFja2FnZV9zdG1pY3JvZWxlY3Ryb25pY3NfaW5kZXguanNvbg==" | base64 -d)
 
@@ -33,10 +37,15 @@ jobs:
             done < libs.txt
           fi
 
-          arduino-cli compile --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8 --output-dir ./build Firmware
+          arduino-cli compile --fqbn STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8 --output-dir ./build "$SKETCH_NAME"
+
+          # Убираем .ino из имен скомпилированных файлов (sketch.ino.bin -> sketch.bin)
+          for f in build/*.ino.*; do
+            mv "$f" "${f/.ino./.}"
+          done
 
       - name: Upload firmware
         uses: actions/upload-artifact@v4
         with:
-          name: firmware-${{ github.ref_name }}
+          name: ${{ env.SKETCH_NAME }}-${{ github.ref_name }}
           path: build/*
