@@ -12,7 +12,7 @@
 #define MQ3_PIN_2 PA1
 
 const float VCC_SENSOR = 5.0;
-const float CLEAN_AIR_FACTOR = 60.0;
+const float CLEAN_AIR_FACTOR = 15.0;
 
 float R0_1 = 1.0;
 float R0_2 = 1.0;
