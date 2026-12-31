@@ -1,68 +1,48 @@
 #include <Wire.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
-#include <Adafruit_Sensor.h>
-#include <Adafruit_BMP280.h>
 
 #define SCREEN_WIDTH 128
-#define SCREEN_HEIGHT 64
+#define SCREEN_HEIGHT 32
 #define OLED_RESET -1
-#define OLED_ADDR 0x3C  // Если экран  не загорится, замените на 0x3D
-#define BMP_ADDR  0x76  // Стандартный адрес китайских плат BMP280 (иногда 0x77)
+#define SCREEN_ADDRESS 0x3C
 
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
-Adafruit_BMP280 bmp(&Wire);
 
 void setup() {
-  Wire.setSDA(PB7);
-  Wire.setSCL(PB6);
-  Wire.begin();
+  Serial.begin(9600);
 
-  if (!display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDR)) {
-    while (true);
+  if (!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS)) {
+    Serial.println(F("OLED не найден! Проверь провода или адрес 0x3D."));
+    for (;;);
   }
 
+  // 1. Проверка всех пикселей (заливка белым)
+  display.fillScreen(SSD1306_WHITE);
+  display.display();
+  delay(1500);
+
+  // 2. Проверка границ экрана (рамка по краям 128x32)
   display.clearDisplay();
+  display.drawRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, SSD1306_WHITE);
   display.setTextSize(1);
   display.setTextColor(SSD1306_WHITE);
-
-  if (!bmp.begin(BMP_ADDR)) {
-    display.setCursor(0, 0);
-    display.println("BMP280 not found!");
-    display.println("Check 0x76 / 0x77");
-    display.display();
-    while (true);
-  }
-
-  // Настройка фильтрации и точности измерений (рекомендуемая для метеостанции)
-  bmp.setSampling(Adafruit_BMP280::MODE_NORMAL,
-                  Adafruit_BMP280::SAMPLING_X2,     // Температура
-                  Adafruit_BMP280::SAMPLING_X16,    // Давление
-                  Adafruit_BMP280::FILTER_X16,      // Фильтр помех
-                  Adafruit_BMP280::STANDBY_MS_500); // Пауза между замерами
+  display.setCursor(10, 12);
+  display.print(F("128x32 BORDER OK"));
+  display.display();
+  delay(2000);
 }
 
 void loop() {
-  float temp = bmp.readTemperature();
-  float presPa = bmp.readPressure();
-  float presMmHg = presPa / 133.322F; // Перевод из Паскалей в мм рт. ст.
-
+  // 3. Проверка масштаба шрифта и инверсии цвета
   display.clearDisplay();
-  
-  display.setTextSize(1);
-  display.setCursor(0, 0);
-  display.println("STM32 + BMP280");
-  display.drawLine(0, 10, 128, 10, SSD1306_WHITE);
-
   display.setTextSize(2);
-  display.setCursor(0, 18);
-  display.print(temp, 1);
-  display.println(" C");
-
-  display.setCursor(0, 42);
-  display.print(presMmHg, 1);
-  display.println(" mm");
-
+  display.setCursor(12, 8);
+  display.print(F("TEST OK!"));
   display.display();
-  delay(2000);
+  delay(1000);
+
+  display.invertDisplay(true);  // Инверсия (чёрный текст на белом фоне)
+  delay(1000);
+  display.invertDisplay(false); // Обычный режим
 }
